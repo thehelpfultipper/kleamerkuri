@@ -1,17 +1,25 @@
 import React from 'react';
-import { PageProps } from 'gatsby';
-import Archive from '../components/Archive';
-import SEO from '../components/SEO';
+import { Link, withPrefix } from 'gatsby';
 
-export default function PortfolioPage(props: PageProps) {
-  return <Archive {...props} />;
+// The project list lives on the home page. Old links to /portfolio land there.
+export default function PortfolioPage() {
+  return (
+    <section className="plain">
+      <h1>Work has moved</h1>
+      <p>
+        Every project is on the home page now. <Link to="/#work">Go to Work</Link>
+      </p>
+    </section>
+  );
 }
 
 export function Head() {
   return (
-    <SEO
-      title="Portfolio Archive"
-      description="Explore my latest projects and achievements."
-    />
+    <>
+      <title>Work has moved | Klea Merkuri</title>
+      <meta name="robots" content="noindex" />
+      <link rel="canonical" href="https://thehelpfultipper.com/kleamerkuri/" />
+      <meta httpEquiv="refresh" content={`0; url=${withPrefix('/')}#work`} />
+    </>
   );
 }

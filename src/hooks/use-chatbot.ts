@@ -6,7 +6,6 @@ import { IEveAction } from '../helpers/interfaces';
 const supabaseUrl = process.env.GATSBY_SUPABASE_URL!;
 const supabaseKey = process.env.GATSBY_SUPABASE_ANON_KEY!;
 const supabase = createClient(supabaseUrl, supabaseKey);
-
 export interface IChatMessage {
   role: 'assistant' | 'user';
   content: string;
@@ -27,12 +26,21 @@ interface IChatHistoryEntry {
 }
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const CLIENT_CACHE_VERSION = 'rag-inline-links-v4';
+const CLIENT_CACHE_VERSION = 'rag-inline-links-v5';
 
-const WELCOME = [
-  "Hi! I'm Eve, Klea's Portfolio Copilot.",
-  "I use RAG and function calling to search her portfolio and surface relevant links.",
-];
+// The edge function reports its own failures as ordinary text.
+const FAILURE = /^Something went wrong/;
+export const EMAIL_PATTERN = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
+
+export interface IEveReply {
+  text: string;
+  failed: boolean;
+}
+
+const SILENCE_MS = 30 * 1000;
+
+// Failures shouldn't stick for a day, and addresses shouldn't be left on the visitor's machine.
+const isCacheable = (text: string) => Boolean(text) && !FAILURE.test(text) && !EMAIL_PATTERN.test(text);
 
 function cacheKeyFor(query: string) {
   return `${CLIENT_CACHE_VERSION}:${query.toLowerCase()}`;
@@ -40,12 +48,10 @@ function cacheKeyFor(query: string) {
 
 export function useChatbot() {
   const [messages, setMessages] = useState<IChatMessage[]>([]);
-  const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [sessionId, setSessionId] = useState('');
   const [initialized, setInitialized] = useState(false);
-  const [shouldShowWelcome, setShouldShowWelcome] = useState(false);
   const isTypingRef = useRef(false);
   const [localCache, setLocalCache] = useState<Record<string, ICachedItem>>({});
   const currentResponseRef = useRef('');
@@ -60,7 +66,6 @@ export function useChatbot() {
   localStorage.setItem('chatSessionId', newId);
   setSessionId(newId);
   setInitialized(true);
-  setShouldShowWelcome(true);
 };
 
   const buildMessage = (
@@ -84,7 +89,6 @@ export function useChatbot() {
         .maybeSingle();
 
       if (error || !data) {
-        setShouldShowWelcome(true);
         setInitialized(true);
         return;
       }
@@ -97,11 +101,10 @@ export function useChatbot() {
         },
       );
 
-      setMessages(restored);
-      setShouldShowWelcome(restored.length === 0);
+      // A question asked before history arrives must not be overwritten.
+      setMessages((prev) => (prev.length > 0 ? prev : restored));
       setInitialized(true);
     } catch {
-      setShouldShowWelcome(true);
       setInitialized(true);
     }
   }, []);
@@ -142,35 +145,6 @@ export function useChatbot() {
     }
   }, [sessionId, initialized, loadSessionHistory]);
 
-  useEffect(() => {
-    if (!shouldShowWelcome) return;
-
-    setIsTyping(true);
-    let timeoutId2: ReturnType<typeof setTimeout> | null = null;
-
-    const timeoutId1 = setTimeout(() => {
-      setMessages((prev) => {
-        if (prev.length > 0) return prev;
-        return [buildMessage(WELCOME[0], 'assistant')];
-      });
-
-      timeoutId2 = setTimeout(() => {
-        setMessages((prev) => {
-          if (prev.length === 0 || prev.some((m) => m.content === WELCOME[1])) return prev;
-          return [...prev, buildMessage(WELCOME[1], 'assistant')];
-        });
-        setIsTyping(false);
-        setShouldShowWelcome(false);
-      }, 800);
-    }, 500);
-
-    return () => {
-      clearTimeout(timeoutId1);
-      if (timeoutId2) clearTimeout(timeoutId2);
-      setIsTyping(false);
-    };
-  }, [shouldShowWelcome]);
-
   const attachActionsToLastAssistant = useCallback((actions: IEveAction[]) => {
     if (!actions.length) return;
     setMessages((prev) => {
@@ -199,8 +173,8 @@ export function useChatbot() {
   }, []);
 
   const processQuery = useCallback(
-    async (userInput: string) => {
-      if (!userInput.trim() || isLoading || isTypingRef.current) return;
+    async (userInput: string): Promise<IEveReply | null> => {
+      if (!userInput.trim() || isLoading || isTypingRef.current) return null;
 
       setMessages((prev) => [...prev, buildMessage(userInput, 'user')]);
       setIsLoading(true);
@@ -209,23 +183,32 @@ export function useChatbot() {
       currentResponseRef.current = '';
       currentActionsRef.current = [];
 
+      let controller: AbortController | null = null;
+      let silence = 0;
+      const listen = () => {
+        window.clearTimeout(silence);
+        silence = window.setTimeout(() => controller?.abort(), SILENCE_MS);
+      };
+
       try {
         const cacheKey = cacheKeyFor(userInput);
         const cached = localCache[cacheKey];
         if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-          setTimeout(() => {
-            setMessages((prev) => [
-              ...prev,
-              buildMessage(cached.text, 'assistant', new Date(), cached.actions),
-            ]);
-            setIsLoading(false);
-          }, 200);
-          return;
+          setMessages((prev) => [
+            ...prev,
+            buildMessage(cached.text, 'assistant', new Date(), cached.actions),
+          ]);
+          return { text: cached.text, failed: false };
         }
+
+        // Give up after a stretch of silence, so nobody waits forever.
+        controller = new AbortController();
+        listen();
 
         const apiUrl = `${supabaseUrl}/functions/v1/chats`;
         const response = await fetch(apiUrl, {
           method: 'POST',
+          signal: controller.signal,
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${supabaseKey}`,
@@ -272,6 +255,7 @@ export function useChatbot() {
               setIsLoading(false);
               setIsTyping(false);
 
+              if (!isCacheable(payload.text)) return;
               setLocalCache((prev) => {
                 const updated = {
                   ...prev,
@@ -315,6 +299,7 @@ export function useChatbot() {
         // eslint-disable-next-line no-constant-condition
         while (true) {
           const { value, done } = await reader.read();
+          listen();
           if (done) break;
 
           buffer += decoder.decode(value, { stream: true });
@@ -336,12 +321,13 @@ export function useChatbot() {
           attachActionsToLastAssistant(currentActionsRef.current);
         }
 
-        if (currentResponseRef.current) {
+        const text = currentResponseRef.current;
+        if (isCacheable(text)) {
           setLocalCache((prev) => {
             const updated = {
               ...prev,
               [cacheKey]: {
-                text: currentResponseRef.current,
+                text,
                 timestamp: Date.now(),
                 actions: currentActionsRef.current,
               },
@@ -350,12 +336,13 @@ export function useChatbot() {
             return updated;
           });
         }
+        return { text, failed: !text || FAILURE.test(text) };
       } catch {
-        setMessages((prev) => [
-          ...prev,
-          buildMessage('Something went wrong. Please try again later.', 'assistant'),
-        ]);
+        const text = 'Something went wrong. Please try again later.';
+        setMessages((prev) => [...prev, buildMessage(text, 'assistant')]);
+        return { text, failed: true };
       } finally {
+        window.clearTimeout(silence);
         setIsTyping(false);
         setIsLoading(false);
       }
@@ -363,31 +350,15 @@ export function useChatbot() {
     [isLoading, localCache, sessionId, attachActionsToLastAssistant, upsertStreamingAssistant],
   );
 
-  const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (!input.trim()) return;
-      const userInput = input.trim();
-      setInput('');
-      await processQuery(userInput);
-    },
-    [input, processQuery],
-  );
-
   const sendMessage = useCallback(
-    async (text: string) => {
-      await processQuery(text);
-    },
+    (text: string) => processQuery(text),
     [processQuery],
   );
 
   return {
     messages,
-    input,
-    setInput,
     isLoading,
     isTyping,
-    handleSubmit,
     sendMessage,
     clearSession,
   };

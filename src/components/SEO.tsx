@@ -22,7 +22,7 @@ export default function SEO({ title, description, children }: ISeoProps) {
   } = useSiteMetadata();
 
   const seo = {
-    title: title && siteTitle ? `${title} - ${siteTitle}` : siteTitle,
+    title: title && siteTitle ? `${title} | ${siteTitle}` : siteTitle,
     description: description || siteDesc,
   };
 
@@ -63,6 +63,10 @@ export default function SEO({ title, description, children }: ISeoProps) {
       <meta
         property="og:type"
         content="website"
+      />
+      <meta
+        name="twitter:card"
+        content="summary_large_image"
       />
       <link
         rel="icon"

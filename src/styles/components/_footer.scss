@@ -1,8 +1,27 @@
-.footer-copy {
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
+.site-footer {
+  padding: 2rem var(--gutter) 2rem var(--indent);
+  color: var(--soft);
 
-footer {
-  margin-top: var(--space-section-y);
+  p {
+    margin: 0 0 0.4rem;
+  }
+
+  &__settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+
+    button {
+      min-height: 44px;
+
+      &[aria-pressed='true'] {
+        color: var(--ink);
+        font-weight: 700;
+
+        &::after {
+          content: ', on';
+        }
+      }
+    }
+  }
 }

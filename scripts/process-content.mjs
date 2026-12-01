@@ -180,8 +180,7 @@ function createChunks(data, fileName, projectDateMap = new Map()) {
             meta: {
                 type: 'resume',
                 section: 'summary',
-                title: 'Resume',
-                external: 'https://thehelpfultipper.com/kleamerkuri/klea-merkuri-software-engineer-resume.pdf'
+                title: 'Resume'
             }
         });
 

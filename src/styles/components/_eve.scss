@@ -1,0 +1,149 @@
+.eve {
+  padding: 1.6rem var(--gutter) 0 var(--indent);
+
+  &__form {
+    label {
+      display: block;
+      font-size: var(--step-sentence);
+      font-weight: 650;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    input,
+    textarea {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0.3rem 0 0.25rem;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      color: var(--pen);
+      font: 650 var(--step-sentence) / 1.2 $body-font-family;
+      letter-spacing: -0.02em;
+      outline-offset: 1px;
+
+      &::placeholder {
+        color: var(--soft);
+        font-weight: 400;
+        opacity: 1;
+      }
+    }
+
+    // Ruled like the sheet it stands in for.
+    textarea {
+      min-height: 10.2rem;
+      padding: 0;
+      color: var(--ink);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.7rem;
+      letter-spacing: 0;
+      resize: vertical;
+      background: repeating-linear-gradient(transparent 0 1.64rem, var(--rule) 1.64rem 1.7rem);
+      background-attachment: local;
+    }
+  }
+
+  &__row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+    margin-top: 0.8rem;
+  }
+
+  &__go {
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--pen);
+    font-weight: 700;
+  }
+
+  &__starts,
+  &__last {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 1.1rem 0 0;
+
+    button {
+      min-height: 44px;
+    }
+  }
+
+  &__last {
+    margin-top: 0.4rem;
+  }
+
+  &__who {
+    max-width: 46ch;
+    margin: 0.9rem 0 0;
+    color: var(--soft);
+  }
+
+  &__status {
+    max-width: 46ch;
+    min-height: 1.6em;
+    margin: 0.4rem 0 0;
+    font-weight: 600;
+  }
+
+  &__waiting {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 7;
+
+    p {
+      margin: 0;
+    }
+
+    &.is-on {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.25rem;
+      align-items: center;
+      padding: 0.4rem var(--gutter) calc(0.4rem + env(safe-area-inset-bottom));
+      background-color: var(--ink);
+      color: var(--ground);
+    }
+
+    button {
+      min-height: 44px;
+      color: inherit;
+      font-weight: 700;
+
+      &:hover {
+        color: inherit;
+        text-decoration-thickness: 3px;
+      }
+    }
+  }
+
+  &__note {
+    max-width: 60ch;
+    margin-top: 0.8rem;
+
+    ul {
+      padding-left: 1.2rem;
+      list-style: disc;
+    }
+  }
+
+  @media (min-width: 700px) {
+    padding-top: 3rem;
+
+    &__form,
+    &__starts,
+    &__last,
+    &__who,
+    &__status,
+    &__note {
+      max-width: min(46vw, 640px);
+    }
+  }
+}

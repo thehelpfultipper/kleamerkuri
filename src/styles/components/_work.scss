@@ -1,0 +1,182 @@
+.work {
+  padding: 2rem var(--gutter) 0 var(--indent);
+
+  > h2 {
+    max-width: 20ch;
+    overflow-wrap: anywhere;
+  }
+
+  &__answer {
+    max-width: 60ch;
+    margin-top: 1rem;
+
+    p {
+      margin: 0 0 0.7rem;
+    }
+
+    h3 {
+      margin: 1.2rem 0 0.2rem;
+    }
+
+    li p {
+      margin: 0 0 0.2rem;
+    }
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  &__index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin-top: 0.8rem;
+
+    a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  &__list {
+    padding-top: 2.5rem;
+
+    li {
+      max-width: 58ch;
+      padding: 0.5rem 0;
+    }
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.25rem;
+    }
+
+    p {
+      flex-basis: 100%;
+      margin: 0;
+    }
+
+    li a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    a:first-child {
+      font-weight: 650;
+    }
+  }
+
+  @media (min-width: 700px) {
+    padding-top: 4rem;
+
+    > h2,
+    &__answer,
+    &__index,
+    &__list {
+      max-width: min(46vw, 640px);
+    }
+  }
+}
+
+.project {
+  padding-top: 1rem;
+
+  p {
+    max-width: 58ch;
+  }
+
+  p {
+    margin: 0 0 0.9rem;
+  }
+
+  h3 {
+    margin: 1.2rem 0 0.6rem;
+    font-size: var(--step-quote);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+  }
+
+  &__what {
+    font-size: 1.2rem;
+    line-height: 1.4;
+  }
+
+  // What was bugging me.
+  & &__bug {
+    font-weight: 750;
+  }
+
+  & &__stack {
+    margin-bottom: 0.2rem;
+    color: var(--soft);
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  &__eve {
+    color: var(--pen);
+
+    p {
+      margin: 0 0 0.9rem;
+    }
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  &__screen {
+    width: 100%;
+    height: auto;
+    margin-top: 1.2rem;
+  }
+
+  @media (min-width: 700px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+    gap: 0 2rem;
+    align-items: center;
+    padding-top: 4rem;
+
+    .pen-mark {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    &__text {
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    h3 {
+      margin-top: 0;
+    }
+
+    // Its own shape: the real screen carries the row.
+    &--screen &__screen {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      width: calc(54% - 3rem);
+      margin-top: 1.5rem;
+    }
+  }
+}

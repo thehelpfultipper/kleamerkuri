@@ -1,0 +1,137 @@
+.plain {
+  padding: 3.5rem var(--gutter) 0 var(--indent);
+
+  h2 {
+    margin-bottom: 1rem;
+  }
+
+  h3 {
+    margin-top: 1.6rem;
+  }
+
+  p {
+    max-width: 58ch;
+    margin: 0 0 0.8rem;
+  }
+
+  &__meta {
+    color: var(--soft);
+  }
+
+  &__list li {
+    padding: 0.55rem 0;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 1.2rem;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+
+    span {
+      display: block;
+      color: var(--soft);
+    }
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.6rem;
+  }
+
+  @media (min-width: 700px) {
+    // Keeps text clear of the line in the right-hand column.
+    padding-top: 5.5rem;
+    padding-right: 50%;
+  }
+}
+
+.contact {
+  padding: 1rem var(--gutter) 3rem var(--indent);
+
+  &__text p {
+    margin: 0.5rem 0;
+  }
+
+  h2 {
+    margin-top: 1.6rem;
+  }
+
+  &__ask {
+    min-height: 44px;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  &__address {
+    a {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--pen);
+      font-size: clamp(1.35rem, 6vw, 2.2rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      clip-path: inset(-10px 100% -10px -10px);
+      animation: write 1.1s steps(22) forwards;
+    }
+
+    button {
+      min-height: 44px;
+    }
+  }
+
+  &__status {
+    min-height: 1.6em;
+  }
+
+  &__links {
+    display: flex;
+    gap: 1.25rem;
+
+    a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  @media (min-width: 700px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+    gap: 0 2rem;
+    align-items: center;
+    padding-top: 4rem;
+
+    .pen-mark {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    &__text {
+      grid-row: 1;
+      grid-column: 1;
+    }
+  }
+}
+
+@keyframes write {
+  to {
+    clip-path: inset(-10px);
+  }
+}
+
+html[data-motion='reduced'] .contact__address a {
+  clip-path: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .contact__address a {
+    clip-path: none;
+    animation: none;
+  }
+}

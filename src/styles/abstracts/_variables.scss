@@ -1,183 +1,32 @@
-$body-font-family: 'Inter', system-ui, -apple-system, sans-serif;
+$body-font-family: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, sans-serif;
 $font-family-base: $body-font-family;
-$font-family-monospace: 'Fira Code', monospace;
 
-// Spacing scale (Notion / Apple-inspired vertical rhythm)
-$space-section-y: clamp(4.5rem, 9vw, 7rem);
-$space-section-heading: clamp(2.5rem, 5vw, 3.5rem);
-$space-content-gap: clamp(1.5rem, 3vw, 2.5rem);
+// Sampled from Klea's photo: silver hair, dark roots, rose, and the yellow wall behind her.
+$paper: #ece8f0;
+$ink: #2b2233;
 
-/* Dark Theme (Default) */
-$navy-dark: #0c0c0c;
-$slate-light-dark: #f5f5f4;
-$slate-dark-dark: #b0aba6;
-$sky-blue-dark: #8b7fd4;
-$sky-blue-hover-dark: #7a6fc4;
-$teal-accent-dark: #8b7fd4;
-$orange-cta-dark: #f5f5f4;
-$orange-cta-hover-dark: #e7e5e4;
-$slate-900-dark: #1a1a1a;
-$slate-800-dark: #141414;
-$slate-700-dark: #262626;
-
-/* Light Theme */
-$navy-light: #fafafa;
-$slate-light-light: #171717;
-$slate-dark-light: #656565;
-$sky-blue-light: #5b4fcf;
-$sky-blue-hover-light: #4a3fb8;
-$teal-accent-light: #5b4fcf;
-$orange-cta-light: #171717;
-$orange-cta-hover-light: #404040;
-$slate-900-light: #f5f5f5;
-$slate-800-light: #ffffff;
-$slate-700-light: #e5e5e5;
-
-// Theme Maps
 $dark-theme-vars: (
-  --space-section-y: #{$space-section-y},
-  --space-section-heading: #{$space-section-heading},
-  --space-content-gap: #{$space-content-gap},
-  --bs-text-secondary: $slate-dark-dark,
-  --bs-focus-ring: #{$sky-blue-dark},
-  --bs-navy: $navy-dark,
-  --bs-slate-light: $slate-light-dark,
-  --bs-slate-dark: $slate-dark-dark,
-  --bs-sky-blue: $sky-blue-dark,
-  --bs-teal-accent: $teal-accent-dark,
-  --bs-orange-cta: $orange-cta-dark,
-  --bs-orange-cta-hover: $orange-cta-hover-dark,
-  --bs-slate-900: $slate-900-dark,
-  --bs-slate-800: $slate-800-dark,
-  --bs-slate-700: $slate-700-dark,
-
-  // Bootstrap-related tokens
-  --bs-body-color: $slate-light-dark,
-  --bs-body-bg: $navy-dark,
-  --bs-link-color: $slate-dark-dark,
-  --bs-link-hover-color: $sky-blue-dark,
-  --bs-navbar-color: $slate-dark-dark,
-  --bs-navbar-hover-color: $sky-blue-dark,
-  --bs-navbar-active-color: $sky-blue-dark,
-  --bs-navbar-toggler-icon-bg: unquote("url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B7FD4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M4 6h16M4 12h16m-7 6h7'%3e%3c/path%3e%3c/svg%3e\")"
-  ),
-  // Buttons & cards
-  --bs-btn-border-radius: 0.375rem,
-  --bs-card-bg: $slate-800-dark,
-  --bs-card-border-color: $slate-700-dark,
-  --bs-card-cap-bg: $slate-900-dark,
-
-  // Modal
-  --bs-modal-content-bg: $slate-800-dark,
-  --bs-modal-content-border-color: $slate-700-dark,
-  --bs-modal-header-border-color: $slate-700-dark,
-  --bs-modal-backdrop-bg: $navy-dark,
-  --bs-modal-backdrop-opacity: 0.8,
-  --bs-modal-close-color: #fff,
-
-  // Chatbot specific
-  --bs-chatbot-indicator-bg: $sky-blue-dark,
-  --bs-chatbot-indicator-color: $navy-dark,
-  --bs-chatbot-bg: $slate-900-dark,
-  --bs-chatbot-border-color: $slate-700-dark,
-  --bs-chatbot-header-bg: $slate-800-dark,
-  --bs-chatbot-header-border-color: $slate-700-dark,
-  --bs-chatbot-header-btn-color: $slate-dark-dark,
-  --bs-chatbot-header-btn-hover-color: $slate-light-dark,
-  --bs-chatbot-header-btn-hover-bg: $slate-700-dark,
-  --bs-chatbot-disclaimer-color: $slate-dark-dark,
-  --bs-chatbot-disclaimer-border-color: $slate-800-dark,
-  --bs-chatbot-user-message-bg: $sky-blue-dark,
-  --bs-chatbot-user-message-color: $navy-dark,
-  --bs-chatbot-user-message-selection-bg: #fdfdff,
-  --bs-chatbot-user-message-selection-color: $navy-dark,
-  --bs-chatbot-ai-message-bg: $slate-800-dark,
-  --bs-chatbot-ai-message-color: $slate-light-dark,
-  --bs-chatbot-loading-dot-color: $slate-dark-dark,
-  --bs-chatbot-footer-bg: $slate-800-dark,
-  --bs-chatbot-input-bg: $slate-900-dark,
-  --bs-chatbot-input-color: $slate-light-dark,
-  --bs-chatbot-input-border-color: $slate-700-dark,
-  --bs-chatbot-input-focus-border-color: $sky-blue-dark,
-  --bs-chatbot-error-color: $sky-blue-dark,
-  --bs-chatbot-error-border-color: $sky-blue-dark,
-  --bs-chatbot-send-btn-bg: $sky-blue-dark,
-  --bs-chatbot-send-btn-hover-bg: $sky-blue-hover-dark,
-  --bs-chatbot-send-btn-color: $navy-dark,
-  --bs-chatbot-exit-dialog-bg: $slate-800-dark,
-  --bs-chatbot-exit-dialog-border-color: $slate-700-dark,
+  --ground: #1d1724,
+  --raised: #282031,
+  --ink: #ede6f2,
+  --soft: #b5a9c0,
+  --pen: #db8199,
+  --rule: #44394f,
+  --bs-body-bg: #1d1724,
+  --bs-body-color: #ede6f2,
+  --bs-link-color: #ede6f2,
+  --bs-link-hover-color: #db8199,
 );
 
 $light-theme-vars: (
-  --space-section-y: #{$space-section-y},
-  --space-section-heading: #{$space-section-heading},
-  --space-content-gap: #{$space-content-gap},
-  --bs-text-secondary: $slate-dark-light,
-  --bs-focus-ring: #{$sky-blue-light},
-  --bs-navy: $navy-light,
-  --bs-slate-light: $slate-light-light,
-  --bs-slate-dark: $slate-dark-light,
-  --bs-sky-blue: $sky-blue-light,
-  --bs-teal-accent: $teal-accent-light,
-  --bs-orange-cta: $orange-cta-light,
-  --bs-orange-cta-hover: $orange-cta-hover-light,
-  --bs-slate-900: $slate-900-light,
-  --bs-slate-800: $slate-800-light,
-  --bs-slate-700: $slate-700-light,
-
-  // Bootstrap-related tokens
-  --bs-body-color: $slate-light-light,
-  --bs-body-bg: $navy-light,
-  --bs-link-color: $slate-dark-light,
-  --bs-link-hover-color: $sky-blue-light,
-  --bs-navbar-color: $slate-dark-light,
-  --bs-navbar-hover-color: $sky-blue-light,
-  --bs-navbar-active-color: $sky-blue-light,
-  --bs-navbar-toggler-icon-bg: unquote("url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B4FCF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M4 6h16M4 12h16m-7 6h7'%3e%3c/path%3e%3c/svg%3e\")"
-  ),
-  // Buttons & cards
-  --bs-btn-border-radius: 0.375rem,
-  --bs-card-bg: $slate-800-light,
-  --bs-card-border-color: $slate-700-light,
-  --bs-card-cap-bg: $slate-900-light,
-
-  // Modal
-  --bs-modal-content-bg: $slate-800-light,
-  --bs-modal-content-border-color: $slate-700-light,
-  --bs-modal-header-border-color: $slate-700-light,
-  --bs-modal-backdrop-bg: $navy-light,
-  --bs-modal-backdrop-opacity: 0.6,
-  --bs-modal-close-color: $slate-light-light,
-
-  // Chatbot specific
-  --bs-chatbot-indicator-bg: $sky-blue-light,
-  --bs-chatbot-indicator-color: $navy-light,
-  --bs-chatbot-bg: $slate-900-light,
-  --bs-chatbot-border-color: $slate-700-light,
-  --bs-chatbot-header-bg: $slate-800-light,
-  --bs-chatbot-header-border-color: $slate-700-light,
-  --bs-chatbot-header-btn-color: $slate-dark-light,
-  --bs-chatbot-header-btn-hover-color: $slate-light-light,
-  --bs-chatbot-header-btn-hover-bg: $slate-700-light,
-  --bs-chatbot-disclaimer-color: $slate-dark-light,
-  --bs-chatbot-disclaimer-border-color: $slate-800-light,
-  --bs-chatbot-user-message-bg: $sky-blue-light,
-  --bs-chatbot-user-message-color: $navy-light,
-  --bs-chatbot-user-message-selection-bg: #1e1e1e,
-  --bs-chatbot-user-message-selection-color: $navy-light,
-  --bs-chatbot-ai-message-bg: $slate-800-light,
-  --bs-chatbot-ai-message-color: $slate-light-light,
-  --bs-chatbot-loading-dot-color: $slate-dark-light,
-  --bs-chatbot-footer-bg: $slate-800-light,
-  --bs-chatbot-input-bg: $slate-900-light,
-  --bs-chatbot-input-color: $slate-light-light,
-  --bs-chatbot-input-border-color: $slate-700-light,
-  --bs-chatbot-input-focus-border-color: $sky-blue-light,
-  --bs-chatbot-error-color: $sky-blue-light,
-  --bs-chatbot-error-border-color: $sky-blue-light,
-  --bs-chatbot-send-btn-bg: $sky-blue-light,
-  --bs-chatbot-send-btn-hover-bg: $sky-blue-hover-light,
-  --bs-chatbot-send-btn-color: $navy-light,
-  --bs-chatbot-exit-dialog-bg: $slate-800-light,
-  --bs-chatbot-exit-dialog-border-color: $slate-700-light,
+  --ground: $paper,
+  --raised: #f6f3f8,
+  --ink: $ink,
+  --soft: #675c70,
+  --pen: #a3435e,
+  --rule: #cfc7d6,
+  --bs-body-bg: $paper,
+  --bs-body-color: $ink,
+  --bs-link-color: $ink,
+  --bs-link-hover-color: #a3435e,
 );

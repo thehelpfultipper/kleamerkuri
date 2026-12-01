@@ -1,6 +1,38 @@
 {
   "posts": [
     {
+      "title": "Is an App Redesign Worth It When You Have Few Users?",
+      "image": "https://thehelpfultipper.com/wp-content/uploads/2026/11/intentional-app-redesign-versoid.jpeg",
+      "date": "Nov 2026",
+      "link": "https://thehelpfultipper.com/is-an-app-redesign-worth-it-with-few-users/",
+      "featured": "true",
+      "category": "Mobile & Product Design"
+    },
+    {
+      "title": "Can AI Make a Polished Animation From One Prompt?",
+      "image": "https://thehelpfultipper.com/wp-content/uploads/2026/11/eve-claude-three-model-ai-test.jpeg",
+      "date": "Nov 2026",
+      "link": "https://thehelpfultipper.com/can-ai-make-animation-from-one-prompt/",
+      "featured": "true",
+      "category": "AI & Animation"
+    },
+    {
+      "title": "When to Replace Your AI Agent’s Context Files With MCP (and When Not To)",
+      "image": "https://thehelpfultipper.com/wp-content/uploads/2026/10/when-to-replace-agents-files-with-mcp.jpeg",
+      "date": "Oct 2026",
+      "link": "https://thehelpfultipper.com/when-to-replace-context-files-with-mcp/",
+      "featured": "true",
+      "category": "AI Tooling"
+    },
+    {
+      "title": "This Is What I Built For My First Hackathon",
+      "image": "https://thehelpfultipper.com/wp-content/uploads/2026/09/mandarin-rescue-pwa-nerdy-hackathon-language-learning-app.jpeg",
+      "date": "Sep 2026",
+      "link": "https://thehelpfultipper.com/this-is-what-i-built-for-my-first-hackathon/",
+      "featured": "true",
+      "category": "Projects"
+    },
+    {
       "title": "The Hidden AI Skill Gap Nobody's Talking About",
       "image": "https://i0.wp.com/thehelpfultipper.com/wp-content/uploads/2026/08/hidden-ai-skill-gap-nobodys-talking-about.jpeg",
       "date": "Aug 2026",

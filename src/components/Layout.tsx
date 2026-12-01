@@ -1,9 +1,8 @@
-import React, { lazy, Suspense } from 'react';
+import React from 'react';
 import Header from './Header';
 import Footer from './Footer';
-import ChatbotLoader from './ChatbotLoader';
 import { ThemeProvider } from '../contexts/ThemeContext';
-import { ChatbotProvider } from '../contexts/ChatbotContext';
+import { MotionProvider } from '../contexts/MotionContext';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -12,29 +11,24 @@ interface LayoutProps {
   };
 }
 
-const Chatbot = lazy(() => import('./Chatbot'));
-
-const isHomePage = (pathname: string) => {
-  const normalized = pathname.replace(/\/$/, '') || '/';
-  const homePaths = ['/', '/kleamerkuri'];
-  return homePaths.includes(normalized);
-};
+const isHomePage = (pathname: string) =>
+  ['', '/kleamerkuri'].includes(pathname.replace(/\/$/, ''));
 
 const Layout: React.FC<LayoutProps> = ({ children, location }) => {
-  const showFloatingChat = location ? !isHomePage(location.pathname) : true;
+  const isHome = isHomePage(location?.pathname ?? '/');
 
   return (
     <ThemeProvider>
-      <ChatbotProvider>
-        <Header />
-        <main className="container container-px">{children}</main>
+      <MotionProvider>
+        <a className="skip-link" href="#main">
+          Skip to main content
+        </a>
+        <Header isHome={isHome} />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <Footer />
-        {showFloatingChat && (
-          <Suspense fallback={<ChatbotLoader />}>
-            <Chatbot />
-          </Suspense>
-        )}
-      </ChatbotProvider>
+      </MotionProvider>
     </ThemeProvider>
   );
 };

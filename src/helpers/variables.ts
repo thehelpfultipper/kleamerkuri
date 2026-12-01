@@ -7,8 +7,6 @@ export const portfolios = {
   },
 };
 
-export const categories: string[] = ['All', 'Enterprise', 'AI', 'Tools', 'Product'];
-
 export const links: IHelperLinks = {
   linkedin: {
     url: 'https://www.linkedin.com/in/kmerkuri97',

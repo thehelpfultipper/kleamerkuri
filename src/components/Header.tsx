@@ -1,82 +1,91 @@
-import React, { useState, useEffect } from 'react';
-import { Link, withPrefix } from 'gatsby';
-import { Navbar, Nav, Container } from 'react-bootstrap';
-import ThemeToggle from './UI/ThemeToggle';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'gatsby';
 
-const Header: React.FC = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+const SECTIONS = [
+  { id: 'eve', name: 'Ask Eve' },
+  { id: 'work', name: 'Work' },
+  { id: 'writing', name: 'Writing' },
+  { id: 'background', name: 'Background' },
+  { id: 'contact', name: 'Contact' },
+];
+
+interface HeaderProps {
+  isHome: boolean;
+}
+
+const Header: React.FC<HeaderProps> = ({ isHome }) => {
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState('');
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    if (!isHome) {
+      setCurrent('');
+      return undefined;
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const atEnd =
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      const passed = SECTIONS.filter(({ id }) => {
+        const el = document.getElementById(id);
+        return el && el.getBoundingClientRect().top < window.innerHeight * 0.4;
+      });
+      const active = atEnd ? SECTIONS[SECTIONS.length - 1] : passed[passed.length - 1];
+      setCurrent(active?.id ?? '');
     };
-    window.addEventListener('scroll', handleScroll);
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
     };
-  }, []);
+  }, [isHome]);
 
-  const navLinks = [
-    { name: 'Work', href: '/#projects' },
-    { name: 'Eve', href: '/#eve' },
-    { name: 'Writing', href: '/#blog' },
-    { name: 'Tools', href: '/#products' },
-    { name: 'Experience', href: '/#experience' },
-    { name: 'About', href: '/#about' },
-  ];
-
-  const handleToggle = (expanded: boolean) => setIsMenuOpen(expanded);
-  const closeMenu = () => setIsMenuOpen(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
-    <Navbar
-      as="header"
-      expand="xl"
-      variant="dark"
-      className={`fixed-top z-3 ${isScrolled ? 'header-scrolled' : 'bg-transparent'}`}
-      expanded={isMenuOpen}
-      onToggle={handleToggle}>
-      <Container className="container-px">
-        <Navbar.Brand
-          as={Link}
-          to="/"
-          onClick={closeMenu}
-          className="fs-5 fw-semibold text-slate-light text-decoration-none">
-          <span className="d-none d-sm-inline">Klea Merkuri</span>
-          <span className="d-sm-none font-monospace text-sky-blue">KM</span>
-        </Navbar.Brand>
-
-        <Navbar.Toggle
-          aria-controls="mobileMenu"
-          aria-expanded={isMenuOpen}
-          aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="p-0 border-0">
-          <span
-            className={`navbar-toggler-icon ${isMenuOpen ? 'navbar-toggler-icon-close' : 'navbar-toggler-icon-open'}`}></span>
-        </Navbar.Toggle>
-
-        <Navbar.Collapse
-          id="mobileMenu"
-          className="justify-content-end">
-          <Nav aria-label="Primary navigation" className="align-items-xl-center text-center py-4 py-xl-0">
-            {navLinks.map((link) => (
-              <Nav.Link
-                as="a"
-                key={link.name}
-                href={withPrefix(link.href)}
-                onClick={closeMenu}
-                className="header-link text-slate-light text-decoration-none my-2 my-xl-0 ms-xl-4">
-                {link.name}
-              </Nav.Link>
-            ))}
-            <div className="ms-xl-4 mt-3 mt-xl-0">
-              <ThemeToggle />
-            </div>
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+    <header className="site-header">
+      <Link to="/" className="site-header__name" onClick={() => setOpen(false)}>
+        Klea Merkuri
+      </Link>
+      <button
+        type="button"
+        ref={buttonRef}
+        className="site-header__menu"
+        aria-expanded={open}
+        aria-controls="site-nav"
+        onClick={() => setOpen((value) => !value)}>
+        Menu
+      </button>
+      <nav id="site-nav" className={open ? 'is-open' : undefined} aria-label="Primary">
+        <ul>
+          {SECTIONS.map(({ id, name }) => (
+            <li key={id}>
+              <Link
+                to={`/#${id}`}
+                aria-current={current === id ? 'true' : undefined}
+                onClick={() => setOpen(false)}>
+                {name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
   );
 };
 

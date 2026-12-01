@@ -4,11 +4,11 @@ dotenv.config({ path: envPath });
 
 module.exports = {
   siteMetadata: {
-    title: 'Klea Merkuri | Software Engineer',
-    description: 'Software Engineer specializing in design systems, cross-platform mobile applications, and applied AI integrations for enterprise environments.',
+    title: 'Klea Merkuri, product engineer',
+    description: 'Klea Merkuri is a product engineer in Los Angeles who keeps building the thing that was bugging her.',
     author: 'Klea Merkuri',
     keywords:
-      'Software Engineer, Design Systems, React Developer, TypeScript, Flutter, AI Integration, RAG, Web Performance, Gatsby, JavaScript, MCP, Mobile Development',
+      'Product Engineer, Design Systems, React Developer, TypeScript, Flutter, AI Integration, RAG, Web Performance, Gatsby, JavaScript, MCP, Mobile Development',
     siteImage: 'https://thehelpfultipper.com/kleamerkuri/site-image.png',
     siteUrl: 'https://thehelpfultipper.com/kleamerkuri',
   },
@@ -33,6 +33,7 @@ module.exports = {
     {
       resolve: 'gatsby-plugin-sitemap',
       options: {
+        excludes: ['/portfolio/', '/portfolio'],
         query: `
           {
             site {

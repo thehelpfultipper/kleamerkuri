@@ -1,94 +1,170 @@
 :root {
-  color-scheme: light dark;
-
-  @each $name, $value in $dark-theme-vars {
-    #{$name}: #{$value};
-  }
+  --paper: #{$paper};
+  --paper-ink: #{$ink};
+  // One colour for the line across paper and dark ground, so the strand never changes hue.
+  --thread: #b04d6b;
+  --mark: #f7de9b;
+  --gutter: 20px;
+  --indent: 48px;
+  --step-display: clamp(2.1rem, 9.6vw, 3.4rem);
+  --step-title: clamp(1.9rem, 8vw, 3.2rem);
+  --step-quote: clamp(1.65rem, 7.4vw, 2.6rem);
+  --step-sentence: clamp(1.5rem, 6.6vw, 2rem);
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px;
-  font-size: 100%;
-  /* Account for fixed header */
+  color-scheme: light;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
 
-  &[data-bs-theme='light'] {
-    @each $name, $value in $light-theme-vars {
+  @each $name, $value in $light-theme-vars {
+    #{$name}: #{$value};
+  }
+
+  &[data-bs-theme='dark'] {
+    color-scheme: dark;
+
+    @each $name, $value in $dark-theme-vars {
       #{$name}: #{$value};
     }
   }
-
 }
 
-html,
-body,
-#___gatsby,
-#gatsby-focus-wrapper {
-  height: 100%;
-  margin: 0;
+html[data-motion='reduced'] {
+  scroll-behavior: auto;
 }
 
-// General body styles and resets
 body {
+  margin: 0;
+  overflow-x: clip;
+  background-color: var(--ground);
+  color: var(--ink);
   font-family: $body-font-family;
-  font-size: 1rem;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: var(--bs-body-bg);
-  color: var(--bs-body-color);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
 
-// Explicit pointer on interactive controls (custom btn classes, nav, cards, etc.)
-a[href]:not([aria-disabled='true']),
-button:not(:disabled),
-[role='button']:not([aria-disabled='true']) {
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: inherit;
+  text-wrap: balance;
+
+  // Focus lands on headings after a jump. They aren't controls, so no ring.
+  &[tabindex='-1']:focus {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+h1 {
+  font-size: var(--step-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+h2 {
+  font-size: var(--step-title);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+h3 {
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--pen);
+    }
+  }
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1.5px;
   cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--pen);
+    }
+  }
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
 }
 
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Two rings, so focus shows on paper, ink and the drawing alike.
 :focus-visible {
-  outline: 2px solid var(--bs-focus-ring);
+  outline: 3px solid var(--mark);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ink);
 }
 
-:focus:not(:focus-visible) {
+main:focus,
+article[tabindex='-1']:focus {
   outline: none;
+  box-shadow: none;
 }
 
-::selection,
-::-moz-selection {
-  background-color: var(--bs-teal-accent);
-  color: var(--bs-navy);
+::selection {
+  background-color: var(--mark);
+  color: var(--paper-ink);
 }
 
-// Global utility classes from original index.html
-.font-monospace {
-  font-family: $font-family-monospace !important;
-}
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  padding: 0.7rem 1rem;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 700;
 
-.tracking-tight {
-  letter-spacing: -0.025em;
-}
-
-.container-px {
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
-
-  @include media-breakpoint-up(md) {
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
+  &:not(:focus) {
+    transform: translateY(-200%);
   }
+}
 
-  @include media-breakpoint-up(lg) {
-    padding-left: 4rem;
-    padding-right: 4rem;
+@media (min-width: 700px) {
+  :root {
+    --gutter: 4vw;
+    --indent: 4vw;
+    --step-display: clamp(2.1rem, 5.6vw, 6.4rem);
+    --step-sentence: clamp(1.7rem, 3vw, 2.6rem);
   }
+}
 
-  @include media-breakpoint-up(xl) {
-    padding-left: 5rem;
-    padding-right: 5rem;
+@media (min-width: 1500px) {
+  :root {
+    --gutter: calc((100vw - 1380px) / 2);
+    --indent: var(--gutter);
   }
 }
