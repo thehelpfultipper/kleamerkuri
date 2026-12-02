@@ -10,6 +10,7 @@
   }
 
   &__frame {
+    position: relative;
     display: block;
     width: auto;
     max-width: 100%;
@@ -21,15 +22,107 @@
       width: 100%;
       height: 100%;
     }
+  }
 
-    .hero__still,
-    html[data-portrait='still'] & .hero__drawing {
+  &__drawing {
+    position: relative;
+    z-index: 1;
+
+    html[data-portrait='still'] & {
       display: none;
     }
+  }
 
-    html[data-portrait='still'] & .hero__still {
+  // Pencil before the ink: a few loose construction lines, so the frame is never empty paper,
+  // gone once the ink has taken over.
+  &__guides {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+
+    path {
+      fill: none;
+      stroke: var(--paper-ink);
+      stroke-width: 0.9;
+      stroke-linecap: round;
+      opacity: 0.16;
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 1.02;
+      animation:
+        hero-guide 0.55s cubic-bezier(0.3, 0, 0.2, 1) forwards,
+        hero-guide-out 0.9s ease-in forwards;
+    }
+
+    // Still waiting for the drawing: the pencil draws in, then stays until the ink arrives.
+    .hero__frame[data-drawing='waiting'] & path {
+      animation-play-state: running, paused;
+    }
+
+    html[data-portrait='still'] &,
+    html[data-motion='reduced'] & {
+      display: none;
+    }
+  }
+
+  // Waits behind the drawing: the portrait if the drawing can't come, or when motion is off.
+  &__still {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+
+    html[data-portrait='still'] & {
+      opacity: 1;
+    }
+
+    // Switching motion off swaps one finished drawing for the same one: nothing to see.
+    html[data-motion='reduced'] & {
+      transition: none;
+    }
+
+    .hero__frame[data-still='failed'] & {
+      display: none;
+    }
+  }
+
+  &__sign {
+    position: absolute;
+    inset: 0;
+    display: none;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+
+    html[data-portrait='still'] .hero__frame[data-still='failed'] & {
       display: block;
     }
+  }
+
+  &__sign-reveal {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    animation: hero-sign 1.3s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+
+    html[data-motion='reduced'] & {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  &__sign-ink {
+    fill: none;
+    stroke: var(--thread);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   &__say {
@@ -66,5 +159,23 @@
         font-size: 1.2rem;
       }
     }
+  }
+}
+
+@keyframes hero-sign {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hero-guide {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hero-guide-out {
+  to {
+    opacity: 0;
   }
 }

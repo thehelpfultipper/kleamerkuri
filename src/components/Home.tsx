@@ -103,6 +103,7 @@ const Home: React.FC = () => {
 
   const pageRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
+  const strandRef = useRef<SVGPathElement>(null);
   const { reduced } = useMotion();
   const { messages, sendMessage, clearSession } = useChatbotContext();
   const [view, setView] = useState<IEveView | null>(null);
@@ -112,7 +113,11 @@ const Home: React.FC = () => {
   const [waiting, setWaiting] = useState<IWaiting | null>(null);
   const [askedHere, setAskedHere] = useState(false);
   const layoutKey = view ? `${view.heading}:${view.page.matches.map((m) => m.title).join()}` : 'klea';
-  const { search, release } = usePen({ page: pageRef, path: pathRef }, reduced, layoutKey);
+  const { search, release } = usePen(
+    { page: pageRef, path: pathRef, strand: strandRef },
+    reduced,
+    layoutKey,
+  );
 
   const focusWork = useCallback(() => {
     goToSection('work', { reduced, remember: false });
@@ -254,6 +259,7 @@ const Home: React.FC = () => {
   return (
     <div className="home" ref={pageRef}>
       <svg className="pen-thread" aria-hidden="true" focusable="false">
+        <path ref={strandRef} d="" />
         <path ref={pathRef} d="" />
       </svg>
       <Hero />
