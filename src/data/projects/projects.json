@@ -3,7 +3,7 @@
     "title": "wp-agent – WordPress MCP Server",
     "featured": "true",
     "impact": "Adopted across the teams managing marketing sites, including non-technical staff",
-    "description": "A local Model Context Protocol server that lets AI assistants check a WordPress site instead of guessing about it. It indexes content, templates and files, answers where a component is used, applies changes as small reviewable patches, and syncs production dumps locally after taking a backup. Code: https://github.com/thehelpfultipper/wp-agent-mcp",
+    "description": "A local Model Context Protocol server that lets AI assistants check a WordPress site instead of guessing about it. It indexes content, templates and files, answers where a component is used, applies changes as small reviewable patches, and syncs production dumps locally after taking a backup. Its design bridge takes a Figma frame or a screenshot and maps it to the theme’s own tokens and the components the site already has. Code: https://github.com/thehelpfultipper/wp-agent-mcp",
     "image": "https://thehelpfultipper.com/wp-content/uploads/2026/10/when-to-replace-agents-files-with-mcp.jpeg",
     "links": {
       "demo": "https://github.com/thehelpfultipper/wp-agent-mcp",
@@ -48,7 +48,7 @@
     }
   },
   {
-    "title": "Stripe First 300 | Interactive Visual Storytelling",
+    "title": "The First 300ms – Interactive Payment Story",
     "featured": "true",
     "impact": "Scroll-driven Canvas storytelling with reduced-motion support",
     "description": "The First 300ms: an interactive, scroll-driven story about what happens after a customer taps Pay. A personal design-engineering concept piece, not a Stripe product. The drawing runs on 2D Canvas outside React, pauses off screen, and respects reduced motion.",
@@ -130,15 +130,15 @@
   {
     "title": "gac – AI Git Copilot",
     "featured": "false",
-    "impact": "NPM-distributed CLI for semantic commits and changelog automation",
-    "description": "AI-powered CLI tool for semantic commit messages and changelog automation. Distributed via NPM.",
+    "impact": "npm CLI, local-first, works without an LLM",
+    "description": "A command-line tool on npm (@thehelpfultipper/gac) that writes commit messages, changelogs and release tags. It runs on a local Ollama model by default, can use OpenAI or Gemini with your own key, and falls back to a rule-based engine when no model is available.",
     "image": "https://i0.wp.com/thehelpfultipper.com/wp-content/uploads/2025/11/gac-npm-package-copilot.png",
     "links": {
       "demo": "https://thehelpfultipper.com/gac/",
       "blog": "https://thehelpfultipper.com/how-to-love-writing-git-commits-meet-gac/"
     },
     "meta": {
-      "stack": ["Node.js", "OpenAI", "NPM", "TypeScript"],
+      "stack": ["TypeScript", "Node.js", "Ollama", "npm"],
       "date": "2025-11-01",
       "category": ["Tools & DX", "AI & RAG"]
     }
@@ -179,7 +179,7 @@
     "title": "VersoID – Digital Identity Platform",
     "featured": "true",
     "impact": "Multiple professional personas — shareable via QR, one tap to switch",
-    "description": "A digital business card app for iOS and Android, designed, built and shipped solo in Flutter. One person keeps several cards, each with its own QR code, and shows the one that fits the moment. Redesigned in November 2026 around that moment: hold up a QR code, swipe to flip between cards, and the other person saves the contact. Write-up on the redesign: https://thehelpfultipper.com/is-an-app-redesign-worth-it-with-few-users/",
+    "description": "A digital business card app, designed, built and shipped solo in Flutter. It is on the App Store; Android installs by direct download, outside Google Play. One person keeps several cards, each with its own QR code, and shows the one that fits the moment. Redesigned in November 2026 around that moment: hold up a QR code, swipe to flip between cards, and the other person saves the contact. Write-up on the redesign: https://thehelpfultipper.com/is-an-app-redesign-worth-it-with-few-users/",
     "image": "https://i0.wp.com/thehelpfultipper.com/wp-content/uploads/2026/07/how-I-built-versoid-mobile-app-using-ai.png",
     "links": {
       "demo": "https://thehelpfultipper.com/versoid/",

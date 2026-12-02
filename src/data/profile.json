@@ -25,7 +25,7 @@
       "I'm a software engineer who likes working where product, design, and systems meet to build polished interfaces, design systems, and the tooling behind them.",
       "I studied Economics at UCLA, then found myself increasingly drawn to the engineering side of product work. Especially in understanding how systems behave, where they break, and how to make the experience on top of them better.",
       "At Finance of America, I own frontend experiences and design-system infrastructure across enterprise properties. Before that, at Experian, I led a headless Gatsby migration across 5,000+ blog articles — cut load times ~20% — and built interactive WebGL/Canvas experiences.",
-      "Outside work, I ship tools I actually use: VersoID, a Flutter app for managing professional personas via QR codes (live on iOS and Android), plus Chrome extensions and MCP experiments documented on The Helpful Tipper."
+      "Outside work, I ship tools I actually use: VersoID, a Flutter app for managing professional personas via QR codes (on the App Store, with a direct Android download), plus Chrome extensions and MCP experiments documented on The Helpful Tipper."
     ]
   }
 }

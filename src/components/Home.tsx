@@ -276,8 +276,8 @@ const Home: React.FC = () => {
         onForget={clearSession}
       />
       <Work view={view} projects={projects} busy={busy} onRestore={restore} />
-      <Writing />
       <Background />
+      <Writing />
       <Contact />
     </div>
   );

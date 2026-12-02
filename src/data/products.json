@@ -2,7 +2,7 @@
   "products": [
     {
       "title": "VersoID",
-      "description": "A Flutter-based digital identity management app that lets users create and share multiple professional personas with QR codes. Switch between work, creator, and social identities with a single tap. Available on iOS and Android.",
+      "description": "A Flutter-based digital identity management app that lets users create and share multiple professional personas with QR codes. Switch between work, creator, and social identities with a single tap. On the App Store for iPhone; Android installs by direct download, outside Google Play.",
       "image": "https://i0.wp.com/thehelpfultipper.com/wp-content/uploads/2026/06/global-links.png",
       "links": {
         "demo": "https://thehelpfultipper.com/versoid/",
@@ -32,7 +32,7 @@
     },
     {
       "title": "gac – AI Git Copilot",
-      "description": "NPM-distributed CLI that generates semantic commit messages and changelogs via LLM — version control consistency without the manual overhead.",
+      "description": "npm CLI that writes commit messages and changelogs. Local Ollama by default, OpenAI or Gemini optional, and a rule-based fallback when no model is available.",
       "image": "https://i0.wp.com/thehelpfultipper.com/wp-content/uploads/2025/11/gac-npm-package-copilot.png",
       "links": {
         "demo": "https://thehelpfultipper.com/gac/",

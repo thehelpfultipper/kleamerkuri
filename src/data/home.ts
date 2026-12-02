@@ -38,7 +38,7 @@ export const HOME_PROJECTS: IHomeProject[] = [
     what: 'A local MCP server that lets AI assistants check a WordPress site instead of guessing about it.',
     bug: 'I never knew which agent I was getting until the diff appeared.',
     did: [
-      'It indexes a site’s content, templates and files, so an assistant can ask where a component is used before building another one. Changes go in as small patches I can review, and production dumps sync down only after a backup.',
+      'It indexes a site’s content, templates and files, so an assistant can ask where a component is used before building another one. Hand it a Figma frame or a screenshot and it maps the design to the theme’s own tokens and the components the site already has. Changes go in as small patches I can review, and production dumps sync down only after a backup.',
       'I built it for the work I do across several sites. The teams managing them use it now, including marketing and operations staff who don’t code.',
     ],
     stack: ['TypeScript', 'Node.js', 'MCP', 'SQLite', 'WP-CLI'],
@@ -56,16 +56,18 @@ export const HOME_PROJECTS: IHomeProject[] = [
     did: [
       'I designed, built and shipped it solo, having never written a line of Dart.',
       'Then I saw paper cards left on the floor at a friend’s wedding and rebuilt it around that one moment: hold up a QR code, swipe to flip to another card, and the other person saves your contact.',
+      'It had about fourteen accounts, so I judged the redesign by what it fixed, not by numbers. My first pass was polish that touched none of the real problems, so I reverted it. I also took out an invented usage chart that had shipped behind a paywall blur.',
     ],
     stack: ['Flutter', 'Dart', 'Supabase', 'Firebase', 'Stripe'],
     links: [
+      { label: 'Get it on the App Store', url: 'https://apps.apple.com/us/app/versoid/id6766599872' },
       { label: 'See VersoID', url: `${BLOG}/versoid/` },
       { label: 'Read how it got built', url: `${BLOG}/solo-no-team-this-is-how-versoid-actually-got-built/` },
       { label: 'Read why I redesigned it', url: `${BLOG}/is-an-app-redesign-worth-it-with-few-users/` },
     ],
   },
   {
-    key: 'Stripe First 300 | Interactive Visual Storytelling',
+    key: 'The First 300ms – Interactive Payment Story',
     name: 'The First 300ms',
     mark: 'spring',
     what: 'An interactive story about what happens after you tap Pay. A personal concept piece, not Stripe’s work.',
@@ -88,6 +90,11 @@ export const HOME_PROJECTS: IHomeProject[] = [
 /** Titles in projects.json or products.json; links are looked up there. */
 export const SMALLER_ITCHES = [
   {
+    key: 'Mandarin Rescue',
+    name: 'Mandarin Rescue',
+    line: 'A puzzle game where you read Mandarin to draw a beagle’s way home.',
+  },
+  {
     key: 'Prompt Optimizer',
     name: 'Prompt Optimizer',
     line: 'A Chrome extension that turns a rough prompt into a clear one.',
@@ -98,32 +105,21 @@ export const SMALLER_ITCHES = [
     line: 'Flags a job’s dealbreakers before you apply, not ten minutes in.',
   },
   {
-    key: 'Mandarin Rescue',
-    name: 'Mandarin Rescue',
-    line: 'A puzzle game where you read Mandarin to draw a beagle’s way home.',
-  },
-  {
     key: 'gac – AI Git Copilot',
     name: 'gac',
-    line: 'Writes the commit message you were going to call “update stuff”.',
+    line: 'Writes the commit message you were going to call “update stuff”. Runs on a local model, or none at all.',
   },
   {
     key: 'SEO & Accessibility Helper',
     name: 'SEO & Accessibility Helper',
     line: 'Puts a page’s SEO, accessibility and speed in one panel a whole team can read.',
   },
-  {
-    key: 'DIRA – Design Research Assistant',
-    name: 'DIRA',
-    line: 'Reads the type, color and spacing patterns off any live site.',
-  },
 ];
 
 export const HOME_POSTS = [
   'Can AI Make a Polished Animation From One Prompt?',
-  'I Easily Find Bugs In AI Code Every Single Time',
+  'What Is an AI Harness? You’re Probably Already Using One',
   'Lessons Learned From Shipping An App For The First Time',
-  'Why "AI Said So" Ends Every Argument Now',
 ];
 
 export const BACKGROUND_INTRO =

@@ -4,8 +4,8 @@ import { Link } from 'gatsby';
 const SECTIONS = [
   { id: 'eve', name: 'Ask Eve' },
   { id: 'work', name: 'Work' },
-  { id: 'writing', name: 'Writing' },
   { id: 'background', name: 'Background' },
+  { id: 'writing', name: 'Writing' },
   { id: 'contact', name: 'Contact' },
 ];
 

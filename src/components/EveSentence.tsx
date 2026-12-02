@@ -122,7 +122,14 @@ const EveSentence: React.FC<EveSentenceProps> = ({
       </div>
 
       <p className="eve__who">
-        Eve is my AI guide, named after my beagle. Ask, and she reorders the work below to answer you. Check anything important.
+        Eve is my AI guide, named after my beagle. Ask, and she reorders the work below to answer you. Check anything important.{' '}
+        <a
+          href="https://thehelpfultipper.com/ultimate-guide-to-re-engineering-portfolios-rag-chatbot/"
+          target="_blank"
+          rel="noopener noreferrer">
+          How she works
+          <span className="visually-hidden">, opens in a new tab</span>
+        </a>
       </p>
 
       {last && (
