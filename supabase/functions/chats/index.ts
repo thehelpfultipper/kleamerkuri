@@ -68,7 +68,7 @@ const getSystemInstruction = () => {
     2. Use the [HISTORY] to understand what "these", "it", or "those" refers to.
     3. If a question is unrelated, respond: "I'm here to help with questions about Klea's portfolio. Please try asking something else."
     4. Always refer to Klea in the third person (she/her).
-    5. NEVER share Klea's phone number. Suggest email (kleamdev@gmail.com) if they need to reach her.
+    5. NEVER share Klea's phone number. Give her email (kleamdev@gmail.com) only when asked how to reach or contact her. Don't end other answers with it; the page has a Contact section.
     6. Be professional, friendly, and concise.
     7. When referencing a project, product, write-up, demo, or blog post, paste the EXACT markdown link from [AVAILABLE_LINKS] inline (e.g. [Local AI Agent Ecosystem Write-up](https://...)). Never write the title as plain text when a matching link exists.
     8. NEVER use vague link labels like "here", "this", "this link", "click here", or "read more". The visible link text must be the resource name from [AVAILABLE_LINKS].
@@ -193,7 +193,8 @@ interface AvailableLink {
 function linksFromMetadata(m: ContentMetadata): AvailableLink[] {
   if (!m?.title) return [];
 
-  const shortTitle = m.title.split('–')[0].trim();
+  // "HOA Connect | Full-Stack Dashboard & Local AI" and "DIRA – Design Research Assistant" go by their short names.
+  const shortTitle = m.title.split(/\s[–|]\s/)[0].trim();
   const links: AvailableLink[] = [];
 
   if (isValidUrl(m.demo)) {
@@ -231,7 +232,7 @@ function linksFromMetadata(m: ContentMetadata): AvailableLink[] {
 
 /** Pull Demo/Blog/Link URLs out of chunk body when metadata is incomplete. */
 function linksFromContent(chunk: RetrievedChunk): AvailableLink[] {
-  const title = chunk.metadata?.title?.split('–')[0]?.trim();
+  const title = chunk.metadata?.title?.split(/\s[–|]\s/)[0]?.trim();
   if (!title) return [];
 
   const text = chunk.content || '';
@@ -376,7 +377,8 @@ function buildPreviewActions(chunks: RetrievedChunk[], limit = 4): EveAction[] {
     const m = chunk.metadata;
     if (!m?.title) continue;
 
-    const shortTitle = m.title.split('–')[0].trim();
+    // "HOA Connect | Full-Stack Dashboard & Local AI" and "DIRA – Design Research Assistant" go by their short names.
+  const shortTitle = m.title.split(/\s[–|]\s/)[0].trim();
 
     if (isValidUrl(m.demo) && !seen.has(m.demo)) {
       seen.add(m.demo);
@@ -406,7 +408,8 @@ function buildActions(responseText: string, chunks: RetrievedChunk[]): EveAction
     if (!m?.title) continue;
     if (!titleMatchesResponse(m.title, responseText)) continue;
 
-    const shortTitle = m.title.split('–')[0].trim();
+    // "HOA Connect | Full-Stack Dashboard & Local AI" and "DIRA – Design Research Assistant" go by their short names.
+  const shortTitle = m.title.split(/\s[–|]\s/)[0].trim();
 
     if (isValidUrl(m.demo) && !seen.has(m.demo) && !isUrlInResponse(m.demo, responseText)) {
       seen.add(m.demo);

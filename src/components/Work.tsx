@@ -32,10 +32,6 @@ const inlineMarkdown = {
 const Work: React.FC<WorkProps> = ({ view, projects, busy, onRestore }) => {
   const byTitle = new Map(projects.map((project) => [project.title, project]));
   const home = new Map(HOME_PROJECTS.map((project) => [project.key, project]));
-  const linkFor = (title: string) => {
-    const project = byTitle.get(title);
-    return project?.links.demo || project?.links.blog || '';
-  };
 
   const renderKlea = (item: IHomeProject, eveNote = '') => {
     const id = anchor(item.name);
@@ -79,44 +75,45 @@ const Work: React.FC<WorkProps> = ({ view, projects, busy, onRestore }) => {
     );
   };
 
-  const renderOther = (project: IEveProjectMatch, eveNote: string) => {
-    // A smaller itch moved to the front keeps the line the page already gives it.
+  /**
+   * Work outside the curated set gets a line, not a card. Its drawing would only be a stand-in,
+   * and the cards stay for the work Klea chose to show.
+   */
+  const renderAlso = (project: IEveProjectMatch, eveNote: string) => {
     const itch = SMALLER_ITCHES.find(({ key }) => key === project.title);
     const name = itch?.name ?? shortTitle(project.title);
-    const id = anchor(name);
-    const href = linkFor(project.title);
+    const { demo, blog } = project.links;
     return (
-      <article
-        className="project"
-        key={project.title}
-        id={id}
-        tabIndex={-1}
-        aria-labelledby={`${id}-name`}>
-        <Mark name="knot" />
-        <div className="project__text">
-          <h3 id={`${id}-name`}>{name}</h3>
+      <li key={project.title} id={anchor(name)}>
+        <a className="work__name" href={demo || blog || ''} target="_blank" rel="noopener noreferrer">
+          {name}
+          <NewTab />
+        </a>
+        {demo && blog && (
+          <a href={blog} target="_blank" rel="noopener noreferrer">
+            Read how
+            <NewTab about={name} />
+          </a>
+        )}
+        {eveNote ? (
+          <div className="work__eve">
+            <span className="visually-hidden">Eve says: </span>
+            <ReactMarkdown components={inlineMarkdown}>{eveNote}</ReactMarkdown>
+          </div>
+        ) : (
           <p>{itch?.line ?? project.description}</p>
-          {eveNote && (
-            <div className="project__eve">
-              <span className="visually-hidden">Eve says: </span>
-              <ReactMarkdown components={inlineMarkdown}>{eveNote}</ReactMarkdown>
-            </div>
-          )}
-          {href && (
-            <a className="project__more" href={href} target="_blank" rel="noopener noreferrer">
-              See {name}
-              <NewTab />
-            </a>
-          )}
-        </div>
-      </article>
+        )}
+      </li>
     );
   };
 
-  const matched = new Set(view?.page.matches.map(({ title }) => title));
+  const matches = view?.page.matches.filter(({ title }) => home.has(title) || byTitle.has(title)) ?? [];
+  const featured = matches.filter(({ title }) => home.has(title));
+  const also = matches.filter(({ title }) => !home.has(title));
+  const matched = new Set(matches.map(({ title }) => title));
   const rest = view ? HOME_PROJECTS.filter(({ key }) => !matched.has(key)) : [];
   const shown = view
-    ? view.page.matches.map(
+    ? [...featured, ...also].map(
         ({ title }) =>
           home.get(title)?.name ?? SMALLER_ITCHES.find(({ key }) => key === title)?.name ?? shortTitle(title),
       )
@@ -158,13 +155,23 @@ const Work: React.FC<WorkProps> = ({ view, projects, busy, onRestore }) => {
       </ul>
 
       {view
-        ? view.page.matches.map(({ title, note }) => {
+        ? featured.map(({ title, note }) => {
             const item = home.get(title);
-            const project = byTitle.get(title);
-            if (item) return renderKlea(item, note);
-            return project ? renderOther(project, note) : null;
+            return item ? renderKlea(item, note) : null;
           })
         : HOME_PROJECTS.map((item) => renderKlea(item))}
+
+      {also.length > 0 && (
+        <div className="work__list">
+          <h3>{featured.length ? 'Also in Eve’s answer' : 'From Eve’s answer'}</h3>
+          <ul>
+            {also.map(({ title, note }) => {
+              const project = byTitle.get(title);
+              return project ? renderAlso(project, note) : null;
+            })}
+          </ul>
+        </div>
+      )}
 
       {rest.length > 0 && (
         <div className="work__list">

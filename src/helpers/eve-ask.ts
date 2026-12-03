@@ -13,7 +13,7 @@ const clip = (text: string) =>
 /** Finishing the sentence asks for a fit; a real question is asked as it stands. */
 export const buildAsk = (text: string) => {
   const typed = text.trim();
-  if (QUESTION.test(typed)) return { heading: clip(typed), query: typed };
+  if (QUESTION.test(typed)) return { heading: clip(typed.charAt(0).toUpperCase() + typed.slice(1)), query: typed };
   return {
     // The whole ask is still in the field above; the heading only has to name it.
     heading:

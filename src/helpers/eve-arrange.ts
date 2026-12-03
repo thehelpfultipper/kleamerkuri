@@ -86,42 +86,40 @@ const findProjects = (text: string, projects: IEveProjectMatch[]) => {
 };
 
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
-// The server labels links "{Title} Demo" and "{Title} Write-up"; in a sentence the title is enough.
-const LABEL_SUFFIX = /\s+(?:demo|write[\s-]?up)$/i;
+const LINK_SOURCE = String.raw`\[[^\]]+\]\([^)\s]+\)`;
+// "**[Eve Demo](…)** and [Eve Write-up](…): " — the project a list item is about, said up front.
+const LEADING_LINKS = new RegExp(
+  String.raw`^(?:\*\*)?${LINK_SOURCE}(?:\*\*)?(?:\s*(?:,|and|&)\s*(?:\*\*)?${LINK_SOURCE}(?:\*\*)?)*(?:\*\*)?\s*(?:[:,—–]|\s-)?(?:\*\*)?\s*`,
+);
 // "Here is a gap analysis of Klea's experience against …:" says nothing the heading doesn't.
 const PREAMBLE = /^(?:here(?:'s| is| are)|below (?:is|are))\b[^\n]*:$/i;
+// "You can explore the app via the [VersoID Demo]…": the card already has these links.
+const DIRECTIONS = /^(?:you can|feel free to|check out|explore|learn more|read more|see)\b/i;
+// Eve tends to sign off with Klea's email. The Contact section already offers it.
+const SIGN_OFF = /\b(?:reach|contact|get in touch)\b[^\n]*[\w.+-]+@[\w-]+\.[\w.]+/i;
+// The last sentence of a paragraph, when it only introduces a list: "Some of her projects include:".
+const INTRO = /(?:^|(?<=[.!?]\s+))[^.!?]*:$/;
 
-const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** "HOA Connect | Full-Stack Dashboard & Local AI Write-up" → "HOA Connect write-up". */
+const cleanLabel = (label: string) => {
+  const kind = label.match(/\s+(demo|write[\s-]?up)$/i);
+  const title = label.slice(0, kind?.index ?? label.length).split(/\s[|–]\s/)[0].trim();
+  return kind ? `${title} ${kind[1].toLowerCase().replace(/write[\s-]?up/, 'write-up')}` : title;
+};
 
-/** Shorter link text, and "[X](a) and [X](b)" said once. */
+/** Short link text, and "[X write-up](a) and [X demo](b)" as "[X write-up](a) and [demo](b)". */
 const tidyLinks = (text: string) =>
   text
-    .replace(LINK, (_match, label: string, url: string) => `[${label.replace(LABEL_SUFFIX, '')}](${url})`)
-    .replace(/(\[([^\]]+)\]\([^)\s]+\))(?:,|\s+and|\s*&)\s+\[\2\]\([^)\s]+\)/g, '$1');
+    .replace(LINK, (_match, label: string, url: string) => `[${cleanLabel(label)}](${url})`)
+    .replace(
+      /(\[(.+?) (?:demo|write-up)\]\([^)\s]+\)(?:\*\*)?\s*(?:,|and|&|or)\s*(?:\*\*)?)\[\2 (demo|write-up)\]/g,
+      '$1[$3]',
+    );
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Only links, with no words of Eve's own around them. */
-const isCitation = (text: string) => !/\p{L}/u.test(text.replace(LINK, ''));
-
-/**
- * A card already links to its own project, so its note names it instead of linking again.
- */
-const unlinkOwn = (text: string, project: IEveProjectMatch | undefined) => {
-  if (!project) return text;
-  const own = [project.links.demo, project.links.blog]
-    .filter((url): url is string => Boolean(url))
-    .map(normalizeUrl);
-  const named = new Set<string>();
-  const unlinked = text.replace(LINK, (match, label: string, url: string) => {
-    if (!own.includes(normalizeUrl(url))) return match;
-    named.add(label);
-    return label;
-  });
-  return Array.from(named).reduce(
-    (result, label) =>
-      result.replace(new RegExp(`(${escapeRegExp(label)})(?:,|\\s+and|\\s*&)\\s+\\1`, 'g'), '$1'),
-    unlinked,
-  );
-};
+const isCitation = (text: string) => !/\p{L}/u.test(text.replace(LINK, '').replace(/\*\*/g, ''));
 
 /** Paragraphs apart, list items together, so a list Eve wrote still reads as one. */
 const joinBlocks = (blocks: { text: string; list: boolean }[]) =>
@@ -132,38 +130,56 @@ const joinBlocks = (blocks: { text: string; list: boolean }[]) =>
   }, '');
 
 /**
- * Turns one finished answer into an edited page: each paragraph or list item goes to the
- * first project it links to, gaps stay together, and everything else is the lead.
+ * Turns one finished answer into an edited page. A paragraph or list item that starts with a
+ * project's link is about that project, so it becomes the note on its card. Everything else
+ * stays together as the answer, gaps included, and every project it mentions moves to the front.
  */
 export const arrangePage = (answer: string, projects: IEveProjectMatch[]): IArrangedPage => {
-  const lead: { text: string; list: boolean }[] = [];
+  let lead: { text: string; list: boolean }[] = [];
   const gaps: string[] = [];
   const notes = new Map<string, string[]>();
-  const byTitle = new Map(projects.map((project) => [project.title, project]));
+  const projectAt = (url: string) =>
+    projects.find(({ links }) =>
+      [links.demo, links.blog].some((link) => link && normalizeUrl(link) === normalizeUrl(url)),
+    );
 
   toBlocks(answer).forEach(({ section, text, list }) => {
+    const titles = findProjects(text, projects);
+    titles.forEach((title) => {
+      if (!notes.has(title)) notes.set(title, []);
+    });
+
     if (/^gaps?\b/.test(section)) {
       gaps.push(tidyLinks(text));
       return;
     }
 
-    const titles = findProjects(text, projects);
-    titles.forEach((title) => {
-      if (!notes.has(title)) notes.set(title, []);
-    });
-    const [owner] = titles;
-
     // A bare link, like an item under "Relevant projects": move the project, say nothing.
     if (isCitation(text)) return;
 
-    if (!owner) {
-      if (!lead.length && !list && PREAMBLE.test(text)) return;
-      lead.push({ text: tidyLinks(text), list });
+    const leading = text.match(/^(?:\*\*)?\[[^\]]+\]\(([^)\s]+)\)/);
+    const subject = leading ? projectAt(leading[1]) : undefined;
+    if (subject) {
+      const rest = text.replace(LEADING_LINKS, '').trim();
+      if (rest) notes.get(subject.title)?.push(capitalize(tidyLinks(rest)));
       return;
     }
 
-    notes.set(owner, [...(notes.get(owner) ?? []), unlinkOwn(tidyLinks(text), byTitle.get(owner))]);
+    if (titles.length && DIRECTIONS.test(text)) return;
+    if (!lead.length && !list && PREAMBLE.test(text)) return;
+    lead.push({ text: tidyLinks(text), list });
   });
+
+  const said = lead.length > 1 || Array.from(notes.values()).some((note) => note.length);
+  if (said) lead = lead.filter(({ text, list }) => list || !SIGN_OFF.test(text));
+
+  // An introduction whose list went to the cards has nothing left to introduce.
+  lead = lead
+    .map((block, index) => {
+      if (block.list || !INTRO.test(block.text) || lead[index + 1]?.list) return block;
+      return { ...block, text: block.text.replace(INTRO, '').trim() };
+    })
+    .filter(({ text }) => text);
 
   return {
     lead: joinBlocks(lead),

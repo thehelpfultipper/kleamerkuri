@@ -189,7 +189,8 @@ export default class Strand {
       const t = i / SAMPLES;
       // Softly limited, so a hard flick bends it rather than snapping it to a wall.
       const raw = this.amp.reduce((sum, a, k) => sum + a * shape(k, t), 0);
-      const off = reach * Math.tanh(raw / reach);
+      // Before the page has a size the portrait measures 0, and so does its reach: 0/0 is NaN.
+      const off = reach > 0 ? reach * Math.tanh(raw / reach) : 0;
       return { x: p.x + this.normals[i].x * off, y: p.y + this.normals[i].y * off };
     });
   }

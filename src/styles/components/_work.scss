@@ -77,6 +77,12 @@
     }
   }
 
+  // Eve's word on a project that has no card: in her colour, as on the cards.
+  &__eve {
+    flex-basis: 100%;
+    color: var(--pen);
+  }
+
   @media (min-width: 700px) {
     padding-top: 4rem;
 
