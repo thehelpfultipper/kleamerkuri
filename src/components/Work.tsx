@@ -80,7 +80,9 @@ const Work: React.FC<WorkProps> = ({ view, projects, busy, onRestore }) => {
   };
 
   const renderOther = (project: IEveProjectMatch, eveNote: string) => {
-    const name = shortTitle(project.title);
+    // A smaller itch moved to the front keeps the line the page already gives it.
+    const itch = SMALLER_ITCHES.find(({ key }) => key === project.title);
+    const name = itch?.name ?? shortTitle(project.title);
     const id = anchor(name);
     const href = linkFor(project.title);
     return (
@@ -93,7 +95,7 @@ const Work: React.FC<WorkProps> = ({ view, projects, busy, onRestore }) => {
         <Mark name="knot" />
         <div className="project__text">
           <h3 id={`${id}-name`}>{name}</h3>
-          <p>{project.description}</p>
+          <p>{itch?.line ?? project.description}</p>
           {eveNote && (
             <div className="project__eve">
               <span className="visually-hidden">Eve says: </span>
@@ -114,7 +116,10 @@ const Work: React.FC<WorkProps> = ({ view, projects, busy, onRestore }) => {
   const matched = new Set(view?.page.matches.map(({ title }) => title));
   const rest = view ? HOME_PROJECTS.filter(({ key }) => !matched.has(key)) : [];
   const shown = view
-    ? view.page.matches.map(({ title }) => home.get(title)?.name ?? shortTitle(title))
+    ? view.page.matches.map(
+        ({ title }) =>
+          home.get(title)?.name ?? SMALLER_ITCHES.find(({ key }) => key === title)?.name ?? shortTitle(title),
+      )
     : HOME_PROJECTS.map(({ name }) => name);
 
   return (

@@ -46,7 +46,9 @@ const supabaseClient = createClient(
   Deno.env.get('SUPABASE_URL') ?? '',
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
 );
-const CACHE_VERSION = 'rag-with-actions-v5';
+const CACHE_VERSION = 'rag-with-actions-v6';
+// Answers are only reused for a week, so a content sync shows up without clearing the cache by hand.
+const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const getSystemInstruction = () => {
   const today = new Date().toLocaleDateString('en-US', {
@@ -74,6 +76,7 @@ const getSystemInstruction = () => {
     10. For gap analysis requests, structure the response with: **Strengths**, **Gaps**, and **Relevant projects** (with links).
     11. Use the retrieved portfolio context and available links to answer with specific evidence.
     12. For questions about the most recent, latest, or newest project or work, use the "Completion date" field on portfolio project entries. Compare ISO dates (YYYY-MM-DD) to determine order. Do not treat marketing phrases like "latest update" in descriptions as the project completion date.
+    13. Open with the strongest evidence. Never start with a preamble such as "Here is a gap analysis of…".
   `;
 };
 
@@ -357,7 +360,8 @@ function normalizeInlineLinks(responseText: string, links: AvailableLink[]): str
     }
 
     // Exact label match as a final pass
-    const exact = new RegExp(`(?<!\\[)\\b${escapeRegExp(link.label)}\\b(?!\\]\\()`, 'gi');
+    // Case-sensitive, so a label like "Contact" doesn't turn "you can contact her" into a link.
+    const exact = new RegExp(`(?<!\\[)\\b${escapeRegExp(link.label)}\\b(?!\\]\\()`, 'g');
     result = result.replace(exact, link.markdown);
   }
 
@@ -564,13 +568,16 @@ Deno.serve(async (req) => {
     }
 
     const isGapAnalysis = /gap analysis|role fit|job description|job fit/i.test(query);
+    // "Latest" depends on today's date and the newest sync, so it is always answered fresh.
+    const isCacheable = !isGapAnalysis && !isTemporalQuery(query);
     const queryHash = await generateHash(`${CACHE_VERSION}:${query.toLowerCase().trim()}`);
 
-    if (!isGapAnalysis) {
+    if (isCacheable) {
       const { data: cached } = await supabaseClient
         .from('chat_cache')
         .select('response')
         .eq('query_hash', queryHash)
+        .gte('created_at', new Date(Date.now() - CACHE_MAX_AGE_MS).toISOString())
         .maybeSingle();
 
       if (cached) {
@@ -651,12 +658,17 @@ Deno.serve(async (req) => {
             send({ actions });
           }
 
-          if (!isGapAnalysis) {
-            await supabaseClient.from('chat_cache').insert({
-              query_hash: queryHash,
-              query,
-              response: responseText,
-            });
+          // An answer shaped by one visitor's conversation is theirs, not everyone's.
+          if (isCacheable && !historyText) {
+            await supabaseClient.from('chat_cache').upsert(
+              {
+                query_hash: queryHash,
+                query,
+                response: responseText,
+                created_at: new Date().toISOString(),
+              },
+              { onConflict: 'query_hash' },
+            );
           }
 
           if (sessionId) {

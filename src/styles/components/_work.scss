@@ -18,8 +18,13 @@
       margin: 1.2rem 0 0.2rem;
     }
 
+    // Eve's points and gaps: one apart from the next, like the paragraphs around them.
+    li {
+      margin: 0 0 0.5rem;
+    }
+
     li p {
-      margin: 0 0 0.2rem;
+      margin: 0;
     }
   }
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { buildAsk, buildRoleAsk, promptById } from '../helpers/eve-ask';
+import { buildAsk, buildRoleAsk } from '../helpers/eve-ask';
 import { goToSection } from '../helpers/go-to-section';
 import { useMotion } from '../contexts/MotionContext';
 
@@ -19,6 +19,7 @@ interface EveSentenceProps {
   onSeeWaiting: () => void;
   onDismissWaiting: () => void;
   onAsk: (ask: IAsk) => void;
+  onLatest: () => void;
   onResume: () => void;
   onForget: () => void;
 }
@@ -32,6 +33,7 @@ const EveSentence: React.FC<EveSentenceProps> = ({
   onSeeWaiting,
   onDismissWaiting,
   onAsk,
+  onLatest,
   onResume,
   onForget,
 }) => {
@@ -39,7 +41,7 @@ const EveSentence: React.FC<EveSentenceProps> = ({
   const [text, setText] = useState('');
   const [role, setRole] = useState('');
   const [pasting, setPasting] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const roleRef = useRef<HTMLTextAreaElement>(null);
   const pasteRef = useRef<HTMLButtonElement>(null);
   const wasPasting = useRef(false);
@@ -49,6 +51,15 @@ const EveSentence: React.FC<EveSentenceProps> = ({
     else if (wasPasting.current) pasteRef.current?.focus();
     wasPasting.current = pasting;
   }, [pasting]);
+
+  // Grows with what's typed, so a long ask wraps instead of scrolling sideways.
+  // CSS field-sizing does this where supported; this covers the rest.
+  useEffect(() => {
+    const field = inputRef.current;
+    if (!field || CSS.supports?.('field-sizing', 'content')) return;
+    field.style.height = 'auto';
+    field.style.height = `${field.scrollHeight}px`;
+  }, [text, pasting]);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -72,6 +83,7 @@ const EveSentence: React.FC<EveSentenceProps> = ({
           {pasting ? (
             <textarea
               id="eve-role"
+              className="eve__role"
               ref={roleRef}
               data-focus-first
               rows={6}
@@ -80,20 +92,31 @@ const EveSentence: React.FC<EveSentenceProps> = ({
               onChange={(event) => setRole(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setPasting(false);
+                // A job description has line breaks, so Enter stays a line break.
+                if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+                  event.preventDefault();
+                  event.currentTarget.form?.requestSubmit();
+                }
               }}
             />
           ) : (
-            <input
+            <textarea
               id="eve-ask"
+              className="eve__ask"
               ref={inputRef}
               data-focus-first
-              type="text"
+              rows={1}
               value={text}
               autoComplete="off"
               enterKeyHint="go"
               maxLength={300}
               placeholder="a role, a team"
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => setText(event.target.value.replace(/\s*\n\s*/g, ' '))}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }}
             />
           )}
           <button type="submit" className="eve__go" aria-disabled={busy || undefined}>
@@ -113,7 +136,7 @@ const EveSentence: React.FC<EveSentenceProps> = ({
         <button
           type="button"
           aria-disabled={busy || undefined}
-          onClick={() => onAsk({ heading: 'Klea’s latest work', query: promptById('recent') })}>
+          onClick={onLatest}>
           Her latest work
         </button>
         <button type="button" onClick={() => goToSection('contact', { reduced })}>

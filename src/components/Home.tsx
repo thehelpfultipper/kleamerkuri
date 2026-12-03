@@ -29,6 +29,11 @@ interface IWaiting {
 }
 
 const LONG_WAIT_MS = 8000;
+const LATEST_COUNT = 3;
+
+/** "2026-10-27" → "October 2026". */
+const monthOf = (date: string) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
 const STATUS = {
   looking: 'Eve is looking through the work.',
@@ -58,6 +63,7 @@ const Home: React.FC = () => {
           description
           meta {
             category
+            date
           }
           links {
             blog
@@ -144,17 +150,8 @@ const Home: React.FC = () => {
     [reduced, release],
   );
 
-  const present = useCallback(
-    (heading: string, answer: string) => {
-      const page = arrangePage(answer, projects);
-      setWaiting(null);
-      if (!page.matches.length) {
-        // Nothing to reorder: answer beside the question and leave the work alone.
-        release();
-        setNote(answer);
-        setStatus(STATUS.answeredHere);
-        return;
-      }
+  const redraw = useCallback(
+    (heading: string, page: IArrangedPage) => {
       const next = { heading, page };
       const count = page.matches.length;
       show(
@@ -167,8 +164,49 @@ const Home: React.FC = () => {
       window.history.pushState({ ...window.history.state, eve: next }, '');
       focusWork();
     },
-    [focusWork, projects, release, show],
+    [focusWork, show],
   );
+
+  const present = useCallback(
+    (heading: string, answer: string) => {
+      const page = arrangePage(answer, projects);
+      setWaiting(null);
+      if (!page.matches.length) {
+        // Nothing to reorder: answer beside the question and leave the work alone.
+        release();
+        setNote(answer);
+        setStatus(STATUS.answeredHere);
+        return;
+      }
+      redraw(heading, page);
+    },
+    [projects, redraw, release],
+  );
+
+  /**
+   * The newest work, straight from the dates the site is built with. Asking the model meant
+   * answering from whatever was last synced, and that answer was cached long after it went stale.
+   */
+  const showLatest = useCallback(() => {
+    if (busy) {
+      setStatus(STATUS.oneAtATime);
+      return;
+    }
+    const newest = projects
+      .filter((project): project is IEveProjectMatch & { meta: { date: string } } => Boolean(project.meta.date))
+      .sort((a, b) => b.meta.date.localeCompare(a.meta.date))
+      .slice(0, LATEST_COUNT);
+    if (!newest.length) return;
+    setWaiting(null);
+    setAskedHere(true);
+    setNote('');
+    redraw('Klea’s latest work', {
+      lead: 'Newest first.',
+      gaps: [],
+      matches: newest.map(({ title, meta }) => ({ title, note: `Finished ${monthOf(meta.date)}.` })),
+      rest: projects.map(({ title }) => title).filter((title) => !newest.some((p) => p.title === title)),
+    });
+  }, [busy, projects, redraw]);
 
   const ask = useCallback(
     async ({ heading, query }: IAsk) => {
@@ -250,7 +288,11 @@ const Home: React.FC = () => {
     if (askedHere || view) return null;
     const exchanges = getExchanges(messages).filter(
       ({ question, answer }) =>
-        answer && question !== promptById('contact') && !EMAIL_PATTERN.test(answer),
+        answer &&
+        question !== promptById('contact') &&
+        // Older visits asked the model for the latest work; that answer may be out of date now.
+        question !== promptById('recent') &&
+        !EMAIL_PATTERN.test(answer),
     );
     const latest = exchanges[exchanges.length - 1];
     return latest ? { heading: describeQuestion(latest.question), answer: latest.answer } : null;
@@ -275,6 +317,7 @@ const Home: React.FC = () => {
           setAskedHere(false);
         }}
         onAsk={ask}
+        onLatest={showLatest}
         onResume={() => {
           setAskedHere(true);
           if (last) present(last.heading, last.answer);
