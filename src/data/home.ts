@@ -11,7 +11,6 @@ export interface IHomeProject {
   did: string[];
   stack: string[];
   links: { label: string; url: string }[];
-  screen?: { src: string; alt: string };
 }
 
 const BLOG = 'https://thehelpfultipper.com';
@@ -80,10 +79,6 @@ export const HOME_PROJECTS: IHomeProject[] = [
       { label: 'Scroll through it', url: 'https://thehelpfultipper.github.io/stripe-first-300/' },
       { label: 'See the code', url: `${GITHUB}/stripe-first-300` },
     ],
-    screen: {
-      src: '/images/stripe-first-300.png',
-      alt: 'The First 300ms, opening screen: a payment card on a line to the merchant, beside the words One tap. A sequence of decisions.',
-    },
   },
 ];
 

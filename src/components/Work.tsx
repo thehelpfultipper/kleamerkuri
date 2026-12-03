@@ -1,5 +1,4 @@
 import React from 'react';
-import { withPrefix } from 'gatsby';
 import ReactMarkdown from 'react-markdown';
 import Mark from './line/Mark';
 import { IEveView } from './Home';
@@ -42,7 +41,7 @@ const Work: React.FC<WorkProps> = ({ view, projects, busy, onRestore }) => {
     const id = anchor(item.name);
     return (
       <article
-        className={`project${item.screen ? ' project--screen' : ''}`}
+        className="project"
         key={item.key}
         id={id}
         tabIndex={-1}
@@ -76,16 +75,6 @@ const Work: React.FC<WorkProps> = ({ view, projects, busy, onRestore }) => {
             ))}
           </ul>
         </div>
-        {item.screen && (
-          <img
-            className="project__screen"
-            src={withPrefix(item.screen.src)}
-            alt={item.screen.alt}
-            width={1280}
-            height={720}
-            loading="lazy"
-          />
-        )}
       </article>
     );
   };
